@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIRK Technical — Live Clock Overlay</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 100%; height: 100%; overflow: hidden;
+    background: transparent;
+  }
+  .overlay {
+    position: fixed; inset: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    pointer-events: none;
+  }
+  .blue-stripe {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    height: 3.75vh; min-height: 22px;
+    background: #1800ff;
+  }
+  .live {
+    position: absolute; left: 0; bottom: 0;
+    height: 3.05vh; min-height: 30px;
+    display: flex; align-items: center;
+    padding: 0 0.35vw;
+    border-radius: 0 10px 0 0;
+    background: #e50909; color: #fff;
+    font-size: clamp(18px, 2.15vw, 38px);
+    line-height: 1; font-weight: 900;
+    letter-spacing: .02em;
+  }
+  .clock {
+    position: absolute; right: 0.25vw; bottom: 0.15vh;
+    display: flex; flex-direction: column; align-items: flex-end;
+    gap: 2px;
+  }
+  .clock span {
+    display: block; background: #e50909; color: #fff;
+    font-weight: 800; line-height: 1.05;
+    padding: 2px 5px;
+    border-radius: 8px;
+    white-space: nowrap;
+    font-size: clamp(14px, 1.35vw, 25px);
+  }
+  @media (max-aspect-ratio: 4/3) {
+    .live { font-size: clamp(16px, 3vw, 30px); }
+    .clock span { font-size: clamp(13px, 2vw, 21px); }
+  }
+</style>
+</head>
+<body>
+<div class="overlay">
+  <div class="blue-stripe"></div>
+  <div class="live">LIVE</div>
+  <div class="clock">
+    <span id="time">--:-- --</span>
+    <span id="date">--- --- ----</span>
+  </div>
+</div>
+<script>
+  const timeEl = document.getElementById('time');
+  const dateEl = document.getElementById('date');
+  const formatterTime = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Toronto',
+    hour: 'numeric', minute: '2-digit', hour12: true
+  });
+  const formatterDate = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'America/Toronto',
+    day: '2-digit', month: 'short', year: 'numeric'
+  });
+  function updateClock() {
+    const now = new Date();
+    timeEl.textContent = formatterTime.format(now).replace(/\u202f/g, ' ').toUpperCase();
+    dateEl.textContent = formatterDate.format(now);
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
